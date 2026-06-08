@@ -1,36 +1,35 @@
-import OutlineTree from './components/OutlineTree'
-import QuestionMatrix from './components/QuestionMatrix'
-import QuestionModal from './components/QuestionModal'
-import ProgressDashboard from './components/ProgressDashboard'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import useAuthStore from './store/useAuthStore'
+import HomePage from './pages/HomePage'
+import LoginPage from './pages/LoginPage'
+import AdminLayout from './pages/admin/AdminLayout'
+import DashboardPage from './pages/admin/DashboardPage'
+import QuestionEditPage from './pages/admin/QuestionEditPage'
+
+function ProtectedRoute({ children }) {
+  const token = useAuthStore((s) => s.token)
+  if (!token) return <Navigate to="/login" replace />
+  return children
+}
 
 export default function App() {
   return (
-    <div className="h-screen flex flex-col overflow-hidden">
-      {/* Header */}
-      <header className="flex-shrink-0 px-6 py-2 border-b border-slate-700/50 bg-slate-900/80 backdrop-blur">
-        <h1 className="text-lg font-bold text-slate-100">考研数学刷题平台</h1>
-      </header>
-
-      {/* Main content area: tree + matrix */}
-      <div className="flex-1 flex min-h-0">
-        {/* Left: Outline Tree */}
-        <aside className="w-56 flex-shrink-0 border-r border-slate-700/50 bg-slate-900/40 overflow-hidden">
-          <OutlineTree />
-        </aside>
-
-        {/* Right: Question Matrix (virtual scroll) */}
-        <main className="flex-1 min-w-0 overflow-hidden">
-          <QuestionMatrix />
-        </main>
-      </div>
-
-      {/* Bottom: Progress Dashboard - minimum 30vh */}
-      <footer className="flex-shrink-0 border-t border-slate-700/50 bg-slate-900/60" style={{ minHeight: '30vh', height: '30vh' }}>
-        <ProgressDashboard />
-      </footer>
-
-      {/* Modal */}
-      <QuestionModal />
-    </div>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute>
+              <AdminLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<DashboardPage />} />
+          <Route path="questions" element={<QuestionEditPage />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   )
 }

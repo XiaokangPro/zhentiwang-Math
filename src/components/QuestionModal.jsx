@@ -2,29 +2,7 @@ import { useEffect, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import useStore from '../store/useStore'
 import VideoPlayer from './VideoPlayer'
-import katex from 'katex'
-
-function renderLatex(text) {
-  if (!text) return ''
-  return text.replace(/\$\$(.*?)\$\$/g, (_, math) => {
-    try {
-      return katex.renderToString(math, { displayMode: true, throwOnError: false })
-    } catch { return math }
-  }).replace(/\$(.*?)\$/g, (_, math) => {
-    try {
-      return katex.renderToString(math, { displayMode: false, throwOnError: false })
-    } catch { return math }
-  })
-}
-
-function LatexContent({ text }) {
-  return (
-    <div
-      className="leading-relaxed text-slate-200"
-      dangerouslySetInnerHTML={{ __html: renderLatex(text) }}
-    />
-  )
-}
+import LatexContent from './LatexContent'
 
 export default function QuestionModal() {
   const activeQuestion = useStore((s) => s.activeQuestion)
@@ -52,9 +30,9 @@ export default function QuestionModal() {
   if (!activeQuestion) return null
 
   const ratingButtons = [
-    { status: 'green', label: '熟练', color: 'bg-emerald-600 hover:bg-emerald-500', ring: 'ring-emerald-400' },
-    { status: 'yellow', label: '不熟', color: 'bg-amber-600 hover:bg-amber-500', ring: 'ring-amber-400' },
-    { status: 'red', label: '不会', color: 'bg-red-600 hover:bg-red-500', ring: 'ring-red-400' },
+    { status: 'green', label: '熟练', color: 'bg-emerald-500 hover:bg-emerald-600', ring: 'ring-emerald-400' },
+    { status: 'yellow', label: '不熟', color: 'bg-amber-500 hover:bg-amber-600', ring: 'ring-amber-400' },
+    { status: 'red', label: '不会', color: 'bg-red-500 hover:bg-red-600', ring: 'ring-red-400' },
   ]
 
   return createPortal(
@@ -62,24 +40,24 @@ export default function QuestionModal() {
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
       onClick={closeQuestion}
     >
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
+      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
       <div
-        className="relative bg-slate-800 border border-slate-700 rounded-xl shadow-2xl w-full max-w-2xl max-h-[85vh] overflow-hidden flex flex-col"
+        className="relative bg-white border border-gray-200 rounded-xl shadow-2xl w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-700/50">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
           <div>
-            <h2 className="text-lg font-semibold text-slate-100">
+            <h2 className="text-lg font-semibold text-gray-900">
               {activeQuestion.title}
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-gray-500 mt-0.5">
               {activeQuestion.year}年 · 第{activeQuestion.number}题 · 难度 {'★'.repeat(activeQuestion.difficulty)}
             </p>
           </div>
           <button
             onClick={closeQuestion}
-            className="p-1 rounded hover:bg-slate-700 text-slate-400 hover:text-slate-200 transition-colors"
+            className="p-1 rounded hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -89,19 +67,28 @@ export default function QuestionModal() {
 
         {/* Body */}
         <div className="flex-1 overflow-y-auto px-6 py-4 space-y-5">
-          {/* Question content */}
+          {/* Question content - images are original exam scans (primary content) */}
           <div>
-            <h4 className="text-sm font-medium text-slate-400 mb-2">题目</h4>
-            <div className="bg-slate-900/50 rounded-lg p-4 border border-slate-700/30">
-              <LatexContent text={activeQuestion.content} />
+            <h4 className="text-sm font-medium text-gray-500 mb-2">题目</h4>
+            <div className="bg-gray-50 rounded-lg p-4 border border-gray-100">
+              {activeQuestion.images && activeQuestion.images.length > 0 && (
+                <div className="space-y-2 mb-2">
+                  {activeQuestion.images.map((url, i) => (
+                    <img key={i} src={url} alt="" className="w-full h-auto rounded" />
+                  ))}
+                </div>
+              )}
+              {activeQuestion.content && (
+                <LatexContent text={activeQuestion.content} className="text-gray-800" />
+              )}
             </div>
           </div>
 
           {/* Solution */}
           <div>
-            <h4 className="text-sm font-medium text-slate-400 mb-2">解析</h4>
-            <div className="bg-slate-900/50 rounded-lg p-4 border border-slate-700/30">
-              <LatexContent text={activeQuestion.solution} />
+            <h4 className="text-sm font-medium text-gray-500 mb-2">解析</h4>
+            <div className="bg-blue-50 rounded-lg p-4 border border-blue-100">
+              <LatexContent text={activeQuestion.solution} className="text-gray-800" />
             </div>
           </div>
 
@@ -110,8 +97,8 @@ export default function QuestionModal() {
         </div>
 
         {/* Footer - Rating */}
-        <div className="px-6 py-4 border-t border-slate-700/50 bg-slate-800/80">
-          <p className="text-xs text-slate-400 mb-3">标记掌握程度：</p>
+        <div className="px-6 py-4 border-t border-gray-200 bg-gray-50">
+          <p className="text-xs text-gray-500 mb-3">标记掌握程度：</p>
           <div className="flex gap-3">
             {ratingButtons.map(({ status, label, color, ring }) => (
               <button
@@ -120,7 +107,7 @@ export default function QuestionModal() {
                 className={`
                   flex-1 py-2.5 rounded-lg font-medium text-sm text-white transition-all
                   ${color}
-                  ${currentStatus === status ? `ring-2 ${ring} ring-offset-2 ring-offset-slate-800` : ''}
+                  ${currentStatus === status ? `ring-2 ${ring} ring-offset-2 ring-offset-white` : ''}
                 `}
               >
                 {label}

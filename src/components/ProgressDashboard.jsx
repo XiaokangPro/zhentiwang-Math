@@ -3,10 +3,11 @@ import {
   ResponsiveContainer, Legend,
 } from 'recharts'
 import useStore from '../store/useStore'
-import { questions, EXAM_YEARS, QUESTIONS_PER_YEAR } from '../data/questions'
+import { EXAM_YEARS, QUESTIONS_PER_YEAR } from '../data/questions'
 
 export default function ProgressDashboard() {
   const questionStatus = useStore((s) => s.questionStatus)
+  const questions = useStore((s) => s.questions)
 
   const chartData = EXAM_YEARS.map((year) => {
     const yearQuestions = questions.filter((q) => q.year === year)
@@ -28,10 +29,10 @@ export default function ProgressDashboard() {
 
   return (
     <div className="h-full flex flex-col">
-      <div className="px-4 py-2 border-b border-slate-700/50 flex items-center justify-between flex-shrink-0">
-        <h2 className="text-sm font-semibold text-slate-200">历年刷题进度</h2>
-        <span className="text-xs text-slate-400">
-          已完成 <span className="text-slate-200 font-medium">{totalDone}</span> / {total} 题
+      <div className="px-4 py-2 border-b border-gray-200 flex items-center justify-between flex-shrink-0">
+        <h2 className="text-sm font-semibold text-gray-800">历年刷题进度</h2>
+        <span className="text-xs text-gray-500">
+          已完成 <span className="text-gray-800 font-medium">{totalDone}</span> / {total} 题
         </span>
       </div>
       <div className="flex-1 min-h-0 px-2 py-1">
@@ -41,29 +42,29 @@ export default function ProgressDashboard() {
             margin={{ top: 12, right: 24, left: 4, bottom: 4 }}
             barCategoryGap="20%"
           >
-            <CartesianGrid strokeDasharray="3 3" stroke="#334155" vertical={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
             <XAxis
               dataKey="year"
-              tick={{ fill: '#94a3b8', fontSize: 12 }}
-              axisLine={{ stroke: '#475569' }}
+              tick={{ fill: '#64748b', fontSize: 12 }}
+              axisLine={{ stroke: '#cbd5e1' }}
               tickLine={false}
             />
             <YAxis
               allowDecimals={false}
-              tick={{ fill: '#94a3b8', fontSize: 12 }}
-              axisLine={{ stroke: '#475569' }}
+              tick={{ fill: '#64748b', fontSize: 12 }}
+              axisLine={{ stroke: '#cbd5e1' }}
               tickLine={false}
               domain={[0, QUESTIONS_PER_YEAR]}
-              label={{ value: '题数', angle: -90, position: 'insideLeft', fill: '#64748b', fontSize: 11 }}
+              label={{ value: '题数', angle: -90, position: 'insideLeft', fill: '#94a3b8', fontSize: 11 }}
             />
             <Tooltip
               contentStyle={{
-                backgroundColor: '#1e293b',
-                border: '1px solid #334155',
+                backgroundColor: '#ffffff',
+                border: '1px solid #e2e8f0',
                 borderRadius: '8px',
                 fontSize: '12px',
               }}
-              labelStyle={{ color: '#e2e8f0', fontWeight: 600 }}
+              labelStyle={{ color: '#1e293b', fontWeight: 600 }}
               formatter={(value, name) => {
                 const labels = { green: '熟练', yellow: '不熟', red: '不会', undone: '未做' }
                 return [value + ' 题', labels[name]]
@@ -73,7 +74,7 @@ export default function ProgressDashboard() {
             <Legend
               formatter={(value) => {
                 const labels = { green: '熟练', yellow: '不熟', red: '不会', undone: '未做' }
-                return <span style={{ color: '#cbd5e1', fontSize: '12px' }}>{labels[value]}</span>
+                return <span style={{ color: '#475569', fontSize: '12px' }}>{labels[value]}</span>
               }}
               iconSize={10}
               wrapperStyle={{ paddingTop: '2px' }}
@@ -81,7 +82,7 @@ export default function ProgressDashboard() {
             <Bar dataKey="green" stackId="status" fill="#34d399" name="green" />
             <Bar dataKey="yellow" stackId="status" fill="#fbbf24" name="yellow" />
             <Bar dataKey="red" stackId="status" fill="#f87171" name="red" />
-            <Bar dataKey="undone" stackId="status" fill="#475569" name="undone" radius={[3, 3, 0, 0]} />
+            <Bar dataKey="undone" stackId="status" fill="#cbd5e1" name="undone" radius={[3, 3, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>

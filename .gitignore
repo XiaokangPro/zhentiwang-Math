@@ -1,5 +1,6 @@
 # Local assets
 图片/
+*.mp4
 
 # Dependencies
 node_modules/
@@ -14,6 +15,14 @@ dist/
 .env
 .env.local
 .env.*.local
+
+# Database
+server/data/*.db
+server/data/*.db-wal
+server/data/*.db-shm
+
+# Uploads
+server/uploads/
 
 # OS
 .DS_Store
