@@ -146,8 +146,14 @@ export default function QuizModal() {
       return () => clearTimeout(t)
     }
     if (stage === 'converge') {
-      const t = setTimeout(() => setStage('modal'), 700)
+      const t = setTimeout(() => setStage('appear'), 700)
       return () => clearTimeout(t)
+    }
+    if (stage === 'appear') {
+      const frame = requestAnimationFrame(() => {
+        requestAnimationFrame(() => setStage('modal'))
+      })
+      return () => cancelAnimationFrame(frame)
     }
   }, [stage])
 
@@ -190,7 +196,7 @@ export default function QuizModal() {
   const isConverging = stage === 'converge'
 
   // Modal appearance
-  const showModal = stage === 'converge' || stage === 'modal' || stage === 'closing'
+  const showModal = stage === 'appear' || stage === 'modal' || stage === 'closing'
   const modalReady = stage === 'modal'
   const modalClosing = stage === 'closing'
 
@@ -266,7 +272,7 @@ export default function QuizModal() {
           <div
             className="relative bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col mx-4 pointer-events-auto"
             style={{
-              opacity: modalClosing ? 0 : modalReady ? 1 : 0.2,
+              opacity: modalClosing ? 0 : modalReady ? 1 : 0,
               transform: modalClosing
                 ? 'scale(0.92)'
                 : modalReady

@@ -52,11 +52,11 @@ function Cell({ year, number }) {
     return (
       <div
         data-question-id={question?.id}
-        className={`relative flex items-center justify-center bg-gray-50 rounded border border-gray-100 h-[60px] ${selectedTopic && !isHighlighted ? 'opacity-20' : ''}`}
+        className="relative flex items-center justify-center bg-white h-[60px]"
       >
         <span className="text-[10px] text-gray-300">暂无图片</span>
         {selectedTopic && isHighlighted && (
-          <div className="absolute inset-0 bg-emerald-500/20 border-2 border-emerald-400/60 rounded animate-[pulseGreen_1.5s_ease-in-out_infinite]" />
+          <div className="absolute inset-0 bg-emerald-500/20 border-2 border-emerald-400/60 animate-[pulseGreen_1.5s_ease-in-out_infinite]" />
         )}
       </div>
     )
@@ -66,7 +66,7 @@ function Cell({ year, number }) {
     <div
       data-question-id={question.id}
       onClick={() => openQuestion(question)}
-      className={`relative rounded overflow-hidden cursor-pointer hover:ring-2 hover:ring-emerald-400 transition-all ${isHighlighted ? '' : 'opacity-20 pointer-events-none'}`}
+      className="relative overflow-hidden cursor-pointer bg-white hover:ring-2 hover:ring-emerald-400 transition-all"
     >
       <img
         src={question.images[0]}
@@ -77,7 +77,7 @@ function Cell({ year, number }) {
         <span className={`absolute top-1 right-1 w-2 h-2 rounded-full ${statusDots[status]}`} />
       )}
       {selectedTopic && isHighlighted && (
-        <div className="absolute inset-0 bg-emerald-500/20 border-2 border-emerald-400/60 rounded animate-[pulseGreen_1.5s_ease-in-out_infinite]" />
+        <div className="absolute inset-0 bg-emerald-500/20 border-2 border-emerald-400/60 animate-[pulseGreen_1.5s_ease-in-out_infinite]" />
       )}
     </div>
   )
@@ -107,11 +107,12 @@ function Column({ year }) {
     <div className="flex-shrink-0" style={{ width: COLUMN_WIDTH }} data-column>
       <div
         onClick={handleClick}
-        className="sticky top-0 z-10 bg-gray-50 text-center text-xs font-semibold text-gray-600 cursor-pointer hover:text-blue-600 hover:bg-blue-50 transition-colors border-b border-gray-200 py-2"
+        className="sticky top-0 z-10 text-center text-sm font-bold text-white cursor-pointer hover:text-emerald-200 transition-colors py-2"
+        style={{ backgroundColor: '#448670', fontFamily: '"Comic Sans MS", "Pangolin", cursive' }}
       >
         {year}
       </div>
-      <div className="flex flex-col gap-1 p-1">
+      <div className="flex flex-col p-[3px] pt-0">
         {Array.from({ length: QUESTIONS_PER_YEAR }, (_, i) => (
           <Cell key={i} year={year} number={i + 1} />
         ))}
@@ -133,8 +134,8 @@ export default function QuestionMatrix() {
         </span>
       </div>
 
-      <div className="flex-1 min-h-0 overflow-auto" data-matrix-scroll>
-        <div className="flex">
+      <div className="flex-1 min-h-0 overflow-auto rounded-b-lg" data-matrix-scroll style={{ backgroundColor: '#448670' }}>
+        <div className="flex gap-[3px]">
           {EXAM_YEARS.map((year) => (
             <Column key={year} year={year} />
           ))}
