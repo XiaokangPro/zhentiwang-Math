@@ -1,8 +1,8 @@
 import db from './connection.js'
 import bcrypt from 'bcryptjs'
 
-const EXAM_YEARS = [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024]
-const QUESTIONS_PER_YEAR = 23
+const EXAM_YEARS = [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
+function getQuestionsCount(year) { return year >= 2021 ? 22 : 23 }
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS admins (
@@ -51,14 +51,16 @@ if (questionCount === 0) {
   const insert = db.prepare('INSERT INTO questions (id, year, number) VALUES (?, ?, ?)')
   const insertMany = db.transaction(() => {
     for (const year of EXAM_YEARS) {
-      for (let num = 1; num <= QUESTIONS_PER_YEAR; num++) {
+      const count = getQuestionsCount(year)
+      for (let num = 1; num <= count; num++) {
         const id = `${year}-${String(num).padStart(2, '0')}`
         insert.run(id, year, num)
       }
     }
   })
   insertMany()
-  console.log(`Seeded ${EXAM_YEARS.length * QUESTIONS_PER_YEAR} empty question slots`)
+  const total = EXAM_YEARS.reduce((s, y) => s + getQuestionsCount(y), 0)
+  console.log(`Seeded ${total} empty question slots`)
 }
 
 console.log('Database initialized successfully')

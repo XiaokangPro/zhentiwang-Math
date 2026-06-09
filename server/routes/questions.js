@@ -218,4 +218,54 @@ router.post('/batch', authRequired, (req, res) => {
   res.json({ imported, skipped, errors, total: items.length })
 })
 
+router.post('/batch-images', authRequired, (req, res) => {
+  const { items, overwrite } = req.body
+  if (!Array.isArray(items) || items.length === 0) {
+    return res.status(400).json({ message: '缺少 items 数组' })
+  }
+
+  let imported = 0
+  let updated = 0
+  const errors = []
+
+  const transaction = db.transaction((processItems) => {
+    for (const item of processItems) {
+      const { year, number, imageUrl } = item
+      if (!year || !number || !imageUrl) {
+        errors.push(`year=${year} number=${number}: 缺少必要字段`)
+        continue
+      }
+
+      const id = `${year}-${String(number).padStart(2, '0')}`
+      const existing = db.prepare('SELECT * FROM questions WHERE id = ?').get(id)
+
+      if (existing) {
+        let images = existing.images ? JSON.parse(existing.images) : []
+        if (overwrite) {
+          images = [imageUrl]
+        } else {
+          images.push(imageUrl)
+        }
+        db.prepare('UPDATE questions SET images = ?, updated_at = datetime(\'now\') WHERE id = ?')
+          .run(JSON.stringify(images), id)
+        updated++
+      } else {
+        db.prepare(`
+          INSERT INTO questions (id, year, number, title, content, solution, topics, difficulty, videos, images)
+          VALUES (?, ?, ?, '', '', '', '[]', 1, '[]', ?)
+        `).run(id, year, number, JSON.stringify([imageUrl]))
+        imported++
+      }
+    }
+  })
+
+  try {
+    transaction(items)
+  } catch (err) {
+    return res.status(500).json({ message: '批量导入失败: ' + err.message, errors })
+  }
+
+  res.json({ imported, updated, errors, total: items.length })
+})
+
 export default router

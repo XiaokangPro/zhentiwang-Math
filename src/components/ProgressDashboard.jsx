@@ -3,7 +3,7 @@ import {
   ResponsiveContainer, Legend,
 } from 'recharts'
 import useStore from '../store/useStore'
-import { EXAM_YEARS, QUESTIONS_PER_YEAR } from '../data/questions'
+import { EXAM_YEARS, getQuestionsCount, MAX_QUESTIONS } from '../data/questions'
 
 export default function ProgressDashboard() {
   const questionStatus = useStore((s) => s.questionStatus)
@@ -19,13 +19,13 @@ export default function ProgressDashboard() {
       else if (status === 'red') red++
       else undone++
     }
-    const emptySlots = QUESTIONS_PER_YEAR - yearQuestions.length
+    const emptySlots = getQuestionsCount(year) - yearQuestions.length
     undone += emptySlots
     return { year: `${year}`, green, yellow, red, undone }
   })
 
   const totalDone = Object.keys(questionStatus).length
-  const total = EXAM_YEARS.length * QUESTIONS_PER_YEAR
+  const total = EXAM_YEARS.reduce((s, y) => s + getQuestionsCount(y), 0)
 
   return (
     <div className="h-full flex flex-col">
@@ -54,7 +54,7 @@ export default function ProgressDashboard() {
               tick={{ fill: '#64748b', fontSize: 12 }}
               axisLine={{ stroke: '#cbd5e1' }}
               tickLine={false}
-              domain={[0, QUESTIONS_PER_YEAR]}
+              domain={[0, MAX_QUESTIONS]}
               label={{ value: '题数', angle: -90, position: 'insideLeft', fill: '#94a3b8', fontSize: 11 }}
             />
             <Tooltip

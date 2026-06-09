@@ -17,8 +17,8 @@ export default function HomePage() {
   }, [fetchQuestions, loadProgress])
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden" style={{ backgroundColor: '#448670' }}>
-      <header className="flex-shrink-0 px-6 py-2 bg-white flex items-center justify-between">
+    <div className="min-h-screen flex flex-col" style={{ backgroundColor: '#448670' }}>
+      <header className="flex-shrink-0 px-6 py-2 bg-white flex items-center justify-between sticky top-0 z-20">
         <h1 className="text-lg font-bold text-gray-900">小康带你砍真题</h1>
         <Link
           to="/login"
@@ -28,16 +28,16 @@ export default function HomePage() {
         </Link>
       </header>
 
-      <div className="flex-1 flex min-h-0 gap-[4px] p-[4px] pt-[4px]">
-        <aside className="w-56 flex-shrink-0 bg-white rounded overflow-hidden">
+      <div className="flex-1 flex gap-[4px] p-[4px] pt-[4px]">
+        <aside className="w-56 flex-shrink-0 bg-white rounded overflow-y-auto sticky top-12 self-start" style={{ height: 'calc(100vh - 56px)' }}>
           <OutlineTree />
         </aside>
 
-        <div className="flex-1 min-w-0 flex flex-col gap-[4px] overflow-hidden">
-          <main className="flex-1 min-h-0 overflow-hidden bg-white rounded">
+        <div className="flex-1 min-w-0 flex flex-col gap-[8px]">
+          <main className="bg-white rounded overflow-hidden">
             <QuestionMatrix />
           </main>
-          <footer className="flex-shrink-0 bg-white rounded" style={{ height: '30vh' }}>
+          <footer className="flex-shrink-0 bg-white rounded" style={{ height: '45vh' }}>
             <ProgressDashboard />
           </footer>
         </div>

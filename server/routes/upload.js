@@ -44,6 +44,14 @@ router.post('/', authRequired, upload.single('image'), (req, res) => {
   res.json({ url })
 })
 
+router.post('/batch', authRequired, upload.array('images', 50), (req, res) => {
+  if (!req.files || req.files.length === 0) {
+    return res.status(400).json({ message: '未接收到文件' })
+  }
+  const urls = req.files.map((f) => `/uploads/${f.filename}`)
+  res.json({ urls })
+})
+
 router.delete('/:filename', authRequired, (req, res) => {
   const filepath = path.join(uploadsDir, req.params.filename)
   if (fs.existsSync(filepath)) {

@@ -1,8 +1,6 @@
 import { useMemo } from 'react'
-import { EXAM_YEARS, QUESTIONS_PER_YEAR, outlineData } from '../data/questions'
+import { EXAM_YEARS, getQuestionsCount, outlineData } from '../data/questions'
 import useStore from '../store/useStore'
-
-const COLUMN_WIDTH = 160
 
 function getAllDescendantIds(topicId, nodes = outlineData) {
   const ids = [topicId]
@@ -85,11 +83,11 @@ function Cell({ year, number }) {
 
 function Column({ year }) {
   const openQuiz = useStore((s) => s.openQuiz)
+  const count = getQuestionsCount(year)
 
   const handleClick = (e) => {
     const col = e.currentTarget.closest('[data-column]')
     const colRect = col.getBoundingClientRect()
-    // Clip to the visible scroll container
     const container = col.closest('[data-matrix-scroll]')
     const containerRect = container.getBoundingClientRect()
     const visibleTop = Math.max(colRect.top, containerRect.top)
@@ -104,7 +102,7 @@ function Column({ year }) {
   }
 
   return (
-    <div className="flex-shrink-0" style={{ width: COLUMN_WIDTH }} data-column>
+    <div className="flex-shrink-0 flex-1 min-w-0 flex flex-col" data-column>
       <div
         onClick={handleClick}
         className="sticky top-0 z-10 text-center text-sm font-bold text-white cursor-pointer hover:text-emerald-200 transition-colors py-2"
@@ -112,30 +110,30 @@ function Column({ year }) {
       >
         {year}
       </div>
-      <div className="flex flex-col p-[3px] pt-0">
-        {Array.from({ length: QUESTIONS_PER_YEAR }, (_, i) => (
+      <div className="flex flex-col flex-1 p-[3px] pt-0">
+        {Array.from({ length: count }, (_, i) => (
           <Cell key={i} year={year} number={i + 1} />
         ))}
+        <div className="flex-1 bg-white" />
       </div>
     </div>
   )
 }
 
 export default function QuestionMatrix() {
-  const columnCount = EXAM_YEARS.length
-  const rowCount = QUESTIONS_PER_YEAR
+  const totalQuestions = EXAM_YEARS.reduce((sum, y) => sum + getQuestionsCount(y), 0)
 
   return (
     <div className="h-full flex flex-col">
       <div className="px-4 py-2 border-b border-gray-200 flex items-center justify-between flex-shrink-0">
         <h2 className="text-sm font-semibold text-gray-800">历年真题矩阵</h2>
         <span className="text-xs text-gray-500">
-          {EXAM_YEARS[0]}-{EXAM_YEARS[EXAM_YEARS.length - 1]} · 每年{QUESTIONS_PER_YEAR}题 · 共{columnCount * rowCount}道
+          {EXAM_YEARS[0]}-{EXAM_YEARS[EXAM_YEARS.length - 1]} · 共{totalQuestions}道
         </span>
       </div>
 
       <div className="flex-1 min-h-0 overflow-auto rounded-b-lg" data-matrix-scroll style={{ backgroundColor: '#448670' }}>
-        <div className="flex gap-[3px]">
+        <div className="flex gap-[3px] items-stretch pr-[5%]">
           {EXAM_YEARS.map((year) => (
             <Column key={year} year={year} />
           ))}

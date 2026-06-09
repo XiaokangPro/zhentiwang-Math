@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { apiFetch } from '../../api'
-import { EXAM_YEARS, QUESTIONS_PER_YEAR } from '../../data/questions'
+import { EXAM_YEARS, getQuestionsCount } from '../../data/questions'
 
 export default function DashboardPage() {
   const [questions, setQuestions] = useState([])
@@ -18,13 +18,13 @@ export default function DashboardPage() {
     return <div className="text-slate-400">加载中...</div>
   }
 
-  const total = EXAM_YEARS.length * QUESTIONS_PER_YEAR
+  const total = EXAM_YEARS.reduce((s, y) => s + getQuestionsCount(y), 0)
   const filled = questions.filter((q) => q.content && q.content.trim() !== '').length
 
   const yearStats = EXAM_YEARS.map((year) => {
     const yearQ = questions.filter((q) => q.year === year)
     const yearFilled = yearQ.filter((q) => q.content && q.content.trim() !== '').length
-    return { year, total: QUESTIONS_PER_YEAR, filled: yearFilled }
+    return { year, total: getQuestionsCount(year), filled: yearFilled }
   })
 
   return (

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { apiFetch } from '../../api'
-import { EXAM_YEARS, QUESTIONS_PER_YEAR, outlineData } from '../../data/questions'
+import { EXAM_YEARS, getQuestionsCount, outlineData } from '../../data/questions'
 import 'katex/dist/katex.min.css'
 import { InlineMath, BlockMath } from 'react-katex'
 import BatchImportModal from './BatchImportModal'
